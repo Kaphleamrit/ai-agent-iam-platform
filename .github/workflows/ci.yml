@@ -1,0 +1,46 @@
+name: Verify Agent IAM
+on: [push, pull_request]
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      test-postgres:
+        image: postgres:16.9-alpine
+        env:
+          POSTGRES_USER: iamtest
+          POSTGRES_PASSWORD: test-only
+          POSTGRES_DB: iamtest
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U iamtest"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.7.8'
+      - run: uv sync --frozen --extra dev --python 3.12
+      - name: Install OPA
+        run: |
+          mkdir -p .tools
+          curl -fL https://openpolicyagent.org/downloads/v1.4.2/opa_linux_amd64_static -o .tools/opa
+          chmod +x .tools/opa
+      - run: uv run ruff check agent_iam scripts tests
+      - run: uv run pytest -q
+        env:
+          IAM_TEST_DATABASE_URL: postgresql+psycopg://iamtest:test-only@localhost:5432/iamtest
+      - name: Generate private deployment artifacts
+        run: |
+          uv run python -m scripts.generate_realm
+          uv run python -m scripts.generate_kubernetes
+          git diff --exit-code deploy/kubernetes/namespace.json
+      - run: docker compose config --quiet
+      - name: Run full stack
+        run: docker compose up --build --wait --wait-timeout 300
+      - run: uv run python -m scripts.smoke
+      - name: Container logs on failure
+        if: failure()
+        run: docker compose logs --no-color --tail=100
+      - name: Stop stack
+        if: always()
+        run: docker compose down -v

@@ -1,0 +1,14 @@
+.git
+.venv
+.tools
+.env
+__pycache__
+.pytest_cache
+.ruff_cache
+.superpowers
+*.db
+
+.env.*
+deploy/generated
+deploy/keycloak/realm.json
+deploy/kubernetes/resources.json
