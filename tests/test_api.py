@@ -1,3 +1,4 @@
+import secrets
 import pytest
 from fastapi.testclient import TestClient
 from agent_iam.auth import AuthenticationError
@@ -7,6 +8,7 @@ from test_service import finance, reviewer
 from test_service import env as service_env
 
 env = service_env
+METRICS_TOKEN = secrets.token_hex(32)
 
 
 class Verifier:
@@ -25,7 +27,7 @@ def client(env):
             factory=env[0],
             policy=env[1],
             verifier=Verifier(),
-            settings=Settings(metrics_token="test-scrape-token"),
+            settings=Settings(metrics_token=METRICS_TOKEN),
         )
     ) as client:
         yield client
@@ -98,7 +100,7 @@ def test_mcp_requires_auth_and_enforces_policy(client):
 
 def test_metrics_requires_scrape_credential(client):
     assert client.get("/metrics").status_code == 401
-    assert client.get("/metrics", headers=auth("test-scrape-token")).status_code == 200
+    assert client.get("/metrics", headers=auth(METRICS_TOKEN)).status_code == 200
 
 
 def test_real_jwt_over_mcp_cannot_cross_department(env, real_policy):

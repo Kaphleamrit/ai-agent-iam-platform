@@ -173,6 +173,8 @@ uv run python -m scripts.generate_realm
 uv run python -m scripts.generate_kubernetes
 ```
 
+Compose reads the ignored `deploy/generated/*.env` files; Kubernetes uses generated Secret resources through `envFrom`.
+
 Generated files contain secrets: never commit them or Terraform state, and do not publish `docker compose config` output. Setup preserves existing credentials; it does not rotate a running installation.
 
 Keycloak's realm import applies only on first creation. Changing the realm file does not rewrite an existing realm. Use a fresh demo database to test identity configuration changes; removing the database volume also deletes approvals and audit history.
@@ -192,3 +194,15 @@ docker compose down
 ## Previously published demo credentials
 
 Earlier commits contained shared demo passwords and predictable agent secrets. Treat those values as compromised wherever they were deployed. Changing configuration does not update existing PostgreSQL roles, Keycloak users/clients, or Grafana accounts. Rotate those credentials in each running service, revoke Keycloak sessions, then update private configuration and restart dependent services. Back up database/audit data first; do not delete volumes to rotate credentials. Old values remain in Git history and existing clones; removal from the latest files is not revocation.
+
+## GitHub Actions secrets
+
+The repository's Actions secrets contain `IAM_DEPLOYMENT_CREDENTIALS` (the complete JSON credential bundle, including all 100 agent client secrets) and `IAM_TEST_DB_PASSWORD` (a separate random CI database password). Secret values never belong in workflow YAML, source files, or Git history. The workflow restores the bundle with `python -m scripts.setup_credentials --from-github`, masks each component in logs, and removes private files after stopping the stack. Fork PRs skip this integration job because GitHub does not provide repository secrets to forks.
+
+For a new repository, an administrator can upload a locally generated bundle without putting its contents on the command line:
+
+```bash
+gh secret set IAM_DEPLOYMENT_CREDENTIALS < deploy/generated/credentials.json
+```
+
+Create `IAM_TEST_DB_PASSWORD` separately in the repository's Actions secrets settings using a random hexadecimal password. Repository secrets cannot be read back; keep your local ignored credential bundle private. Fresh local installations can still generate independent credentials with the setup command.

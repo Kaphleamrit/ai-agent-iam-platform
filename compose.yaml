@@ -1,12 +1,10 @@
 name: agent-iam
 services:
   postgres:
+    env_file: ./deploy/generated/postgres.env
     image: postgres:16.9-alpine
     environment:
-      IAM_DB_PASSWORD: ${IAM_DB_PASSWORD:?Run credential setup first}
-      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Run credential setup first}
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run credential setup first}
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./deploy/postgres/init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
@@ -16,15 +14,14 @@ services:
       timeout: 3s
       retries: 20
   keycloak:
+    env_file: ./deploy/generated/keycloak.env
     image: quay.io/keycloak/keycloak:26.2.4
     command: [start-dev, --import-realm]
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
-      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Run credential setup first}
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
       KC_DB_USERNAME: keycloak
-      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Run credential setup first}
       KC_HOSTNAME: http://localhost:8080
       KC_HEALTH_ENABLED: "true"
     ports: ["127.0.0.1:8080:8080"]
@@ -36,11 +33,10 @@ services:
     command: [run, --server, --addr=0.0.0.0:8181, /policies]
     volumes: ["./policies:/policies:ro"]
   api:
+    env_file: ./deploy/generated/api.env
     build: .
     image: agent-iam:local
     environment:
-      IAM_DATABASE_URL: postgresql+psycopg://iam:${IAM_DB_PASSWORD:?Run credential setup first}@postgres:5432/iam
-      IAM_METRICS_TOKEN: ${IAM_METRICS_TOKEN:?Run credential setup first}
       IAM_ISSUER: http://localhost:8080/realms/agent-iam
       IAM_JWKS_URL: http://keycloak:8080/realms/agent-iam/protocol/openid-connect/certs
       IAM_OPA_URL: http://opa:8181
@@ -61,10 +57,10 @@ services:
     volumes: ["./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro", "./deploy/generated/metrics-token:/etc/prometheus/metrics-token:ro"]
     ports: ["127.0.0.1:9090:9090"]
   grafana:
+    env_file: ./deploy/generated/grafana.env
     image: grafana/grafana:12.0.1
     environment:
       GF_SECURITY_ADMIN_USER: admin
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?Run credential setup first}
       GF_USERS_ALLOW_SIGN_UP: "false"
     ports: ["127.0.0.1:3000:3000"]
     volumes:

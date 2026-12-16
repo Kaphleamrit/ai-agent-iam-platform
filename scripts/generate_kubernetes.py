@@ -2,7 +2,7 @@
 
 import json
 from pathlib import Path
-from scripts.setup_credentials import load_credentials, private_write
+from scripts.setup_credentials import load_credentials, private_write, service_environments
 
 NAMESPACE = "agent-iam"
 ROOT = Path(__file__).resolve().parent.parent
@@ -43,18 +43,10 @@ def deployment(name, image, port, env=None, command=None, mounts=(), health=None
             "limits": {"cpu": "2", "memory": memory},
         },
     }
+    if name in {"postgres", "keycloak", "grafana", "api"}:
+        container["envFrom"] = [{"secretRef": {"name": f"{name}-credentials"}}]
     if env:
-        container["env"] = [
-            {
-                "name": k,
-                **(
-                    {"valueFrom": {"secretKeyRef": {"name": "demo-credentials", "key": v[0]}}}
-                    if isinstance(v, tuple)
-                    else {"value": v}
-                ),
-            }
-            for k, v in env.items()
-        ]
+        container["env"] = [{"name": k, "value": v} for k, v in env.items()]
     if command:
         container["args"] = command
     if health:
@@ -101,20 +93,8 @@ def generate():
     config("grafana-datasource", {"default.yml": "monitoring/grafana/provisioning/datasources/default.yml"})
     config("grafana-provider", {"default.yml": "monitoring/grafana/provisioning/dashboards/default.yml"})
     config("grafana-dashboard", {"iam.json": "monitoring/grafana/dashboards/iam.json"})
-    add(
-        "Secret",
-        "demo-credentials",
-        type="Opaque",
-        stringData={
-            "iam-password": credentials["IAM_DB_PASSWORD"],
-            "metrics-token": credentials["IAM_METRICS_TOKEN"],
-            "postgres-password": credentials["POSTGRES_PASSWORD"],
-            "keycloak-password": credentials["KEYCLOAK_DB_PASSWORD"],
-            "keycloak-admin": credentials["KEYCLOAK_ADMIN_PASSWORD"],
-            "grafana-password": credentials["GRAFANA_PASSWORD"],
-            "database-url": f"postgresql+psycopg://iam:{credentials['IAM_DB_PASSWORD']}@postgres:5432/iam",
-        },
-    )
+    for service, environment in service_environments(credentials).items():
+        add("Secret", f"{service}-credentials", type="Opaque", stringData=environment)
     add(
         "PersistentVolumeClaim",
         "postgres-data",
@@ -126,9 +106,6 @@ def generate():
         5432,
         env={
             "POSTGRES_USER": "postgres",
-            "IAM_DB_PASSWORD": ("iam-password",),
-            "KEYCLOAK_DB_PASSWORD": ("keycloak-password",),
-            "POSTGRES_PASSWORD": ("postgres-password",),
             "PGDATA": "/var/lib/postgresql/data/pgdata",
         },
         mounts=[
@@ -145,11 +122,9 @@ def generate():
         8080,
         env={
             "KC_BOOTSTRAP_ADMIN_USERNAME": "admin",
-            "KC_BOOTSTRAP_ADMIN_PASSWORD": ("keycloak-admin",),
             "KC_DB": "postgres",
             "KC_DB_URL": "jdbc:postgresql://postgres:5432/keycloak",
             "KC_DB_USERNAME": "keycloak",
-            "KC_DB_PASSWORD": ("keycloak-password",),
             "KC_HOSTNAME": "http://localhost:8080",
             "KC_HEALTH_ENABLED": "true",
         },
@@ -172,8 +147,6 @@ def generate():
         "agent-iam:local",
         8000,
         env={
-            "IAM_DATABASE_URL": ("database-url",),
-            "IAM_METRICS_TOKEN": ("metrics-token",),
             "IAM_ISSUER": "http://localhost:8080/realms/agent-iam",
             "IAM_JWKS_URL": "http://keycloak:8080/realms/agent-iam/protocol/openid-connect/certs",
             "IAM_OPA_URL": "http://opa:8181",
@@ -196,7 +169,6 @@ def generate():
         3000,
         env={
             "GF_SECURITY_ADMIN_USER": "admin",
-            "GF_SECURITY_ADMIN_PASSWORD": ("grafana-password",),
             "GF_USERS_ALLOW_SIGN_UP": "false",
         },
         mounts=[
