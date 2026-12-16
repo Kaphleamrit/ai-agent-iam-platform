@@ -1,11 +1,11 @@
 # Verification record
 
-Verified on 2026-12-15 on macOS ARM64, Python 3.12.13.
+Refreshed on 2026-12-16 on macOS ARM64, Python 3.12.13.
 
 ## Executed successfully
 
-- `pytest -q`: **43 passed** using real OPA 1.4.2 and temporary SQLite databases.
-- The same **43 tests passed** with the service/API fixtures using real PostgreSQL 16.2, including simultaneous approval consumers and rollback on audit failure. PostgreSQL ran from a project-local `pgserver==0.1.4` installation, not a substitute database implementation.
+- `pytest -q`: **49 passed** using real OPA 1.4.2 and temporary SQLite databases.
+- The same **49 tests passed** with the service/API fixtures using real PostgreSQL 16.2, including simultaneous approval consumers and rollback on audit failure. PostgreSQL ran from a project-local `pgserver==0.1.4` installation, not a substitute database implementation.
 - Alembic initial migration, repeatable seed, and `alembic check` succeeded against PostgreSQL; no schema drift was detected.
 - A native stack with **Keycloak 26.2.4, OPA 1.4.2, PostgreSQL 16.2, and the API** ran `scripts.smoke` successfully. The imported service-account subject IDs matched the registry. Real client-credentials tokens, human reviewer tokens, MCP SDK initialization/tool calls, allow/deny/review/approved execution/replay, and persisted policy evaluation all worked. Keycloak used its development H2 storage for this native check; the application used PostgreSQL.
 - Policy fixtures: **12/12** matched their independent labels, with no false allows or false denials.
@@ -13,7 +13,9 @@ Verified on 2026-12-15 on macOS ARM64, Python 3.12.13.
 - `ruff check agent_iam scripts tests`, Python compilation, and `node --check agent_iam/static/app.js` succeeded.
 - Docker Compose 2.36.2 `config --quiet` accepted the configuration.
 - Terraform 1.12.2 `init -backend=false`, `fmt -check`, and `validate` succeeded with Kubernetes provider 2.37.1.
-- Kubeconform 0.6.7 strictly validated **22 Kubernetes objects**, with no invalid or skipped resources.
+- Kubeconform 0.6.7 strictly validated **26 Kubernetes objects**, with no invalid or skipped resources.
+
+Private credentials are generated per installation. The current service environment files and Kubernetes Secrets were regenerated from the existing ignored credential bundle without rotation. Credential generation/import tests are included in the 49-test suite.
 
 Machine-readable results: `docs/evidence/native-smoke.json` and `docs/evidence/enforcement.json`. These are finite synthetic fixture results, not estimates of real-world access reliability.
 
