@@ -1,0 +1,17 @@
+.venv/
+.tools/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.db
+.env
+.terraform/
+*.tfstate*
+*.tfplan
+deploy/generated/
+.superpowers/
+
+.env.*
+!.env.example
+deploy/keycloak/realm.json
+deploy/kubernetes/resources.json

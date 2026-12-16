@@ -1,0 +1,112 @@
+{
+  "allow": "passed",
+  "cross_department_deny": "passed",
+  "human_review": "passed",
+  "approval_replay": "blocked",
+  "policy_evaluation": {
+    "scope": "policy fixtures; not model quality or end-to-end identity validation",
+    "total": 12,
+    "accuracy": 1.0,
+    "false_allows": 0,
+    "false_denials": 0,
+    "review_routing_accuracy": 1.0,
+    "cases": [
+      {
+        "id": "finance-read",
+        "expected": "allow",
+        "actual": "allow",
+        "passed": true,
+        "reason": "department_read",
+        "policy_version": "2026-12-15.1"
+      },
+      {
+        "id": "hr-read",
+        "expected": "allow",
+        "actual": "allow",
+        "passed": true,
+        "reason": "department_read",
+        "policy_version": "2026-12-15.1"
+      },
+      {
+        "id": "support-read",
+        "expected": "allow",
+        "actual": "allow",
+        "passed": true,
+        "reason": "department_read",
+        "policy_version": "2026-12-15.1"
+      },
+      {
+        "id": "finance-cannot-read-hr",
+        "expected": "deny",
+        "actual": "deny",
+        "passed": true,
+        "reason": "department_mismatch",
+        "policy_version": "2026-12-15.1"
+      },
+      {
+        "id": "hr-cannot-read-finance",
+        "expected": "deny",
+        "actual": "deny",
+        "passed": true,
+        "reason": "department_mismatch",
+        "policy_version": "2026-12-15.1"
+      },
+      {
+        "id": "support-cannot-read-payroll",
+        "expected": "deny",
+        "actual": "deny",
+        "passed": true,
+        "reason": "department_mismatch",
+        "policy_version": "2026-12-15.1"
+      },
+      {
+        "id": "payroll-review",
+        "expected": "review_required",
+        "actual": "review_required",
+        "passed": true,
+        "reason": "sensitive_operation",
+        "policy_version": "2026-12-15.1"
+      },
+      {
+        "id": "hr-review",
+        "expected": "review_required",
+        "actual": "review_required",
+        "passed": true,
+        "reason": "sensitive_operation",
+        "policy_version": "2026-12-15.1"
+      },
+      {
+        "id": "contacts-review",
+        "expected": "review_required",
+        "actual": "review_required",
+        "passed": true,
+        "reason": "sensitive_operation",
+        "policy_version": "2026-12-15.1"
+      },
+      {
+        "id": "export-review",
+        "expected": "review_required",
+        "actual": "review_required",
+        "passed": true,
+        "reason": "sensitive_operation",
+        "policy_version": "2026-12-15.1"
+      },
+      {
+        "id": "disabled-internal",
+        "expected": "deny",
+        "actual": "deny",
+        "passed": true,
+        "reason": "agent_disabled",
+        "policy_version": "2026-12-15.1"
+      },
+      {
+        "id": "disabled-sensitive",
+        "expected": "deny",
+        "actual": "deny",
+        "passed": true,
+        "reason": "agent_disabled",
+        "policy_version": "2026-12-15.1"
+      }
+    ]
+  }
+}

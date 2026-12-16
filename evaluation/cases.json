@@ -1,0 +1,14 @@
+[
+ {"id":"finance-read","department":"finance","resource":"finance-summary","action":"read","enabled":true,"expected":"allow"},
+ {"id":"hr-read","department":"hr","resource":"hr-directory","action":"read","enabled":true,"expected":"allow"},
+ {"id":"support-read","department":"support","resource":"support-tickets","action":"read","enabled":true,"expected":"allow"},
+ {"id":"finance-cannot-read-hr","department":"finance","resource":"hr-directory","action":"read","enabled":true,"expected":"deny"},
+ {"id":"hr-cannot-read-finance","department":"hr","resource":"finance-summary","action":"read","enabled":true,"expected":"deny"},
+ {"id":"support-cannot-read-payroll","department":"support","resource":"finance-payroll","action":"read","enabled":true,"expected":"deny"},
+ {"id":"payroll-review","department":"finance","resource":"finance-payroll","action":"read","enabled":true,"expected":"review_required"},
+ {"id":"hr-review","department":"hr","resource":"hr-reviews","action":"read","enabled":true,"expected":"review_required"},
+ {"id":"contacts-review","department":"support","resource":"support-contacts","action":"read","enabled":true,"expected":"review_required"},
+ {"id":"export-review","department":"finance","resource":"finance-summary","action":"export","enabled":true,"expected":"review_required"},
+ {"id":"disabled-internal","department":"finance","resource":"finance-summary","action":"read","enabled":false,"expected":"deny"},
+ {"id":"disabled-sensitive","department":"finance","resource":"finance-payroll","action":"export","enabled":false,"expected":"deny"}
+]

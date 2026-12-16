@@ -46,4 +46,4 @@ Use a small server-rendered console to keep scope focused on the security system
 
 ## Status
 
-Proposed design; awaiting user approval before implementation.
+Approved by the user on 2026-12-15. Implementation proceeds with the local-first recommendation.

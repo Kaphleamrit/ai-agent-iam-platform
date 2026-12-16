@@ -1,0 +1,15 @@
+[
+ {"id":"allowed_execution","status":200,"decision":"allow","outcome":"executed","data_returned":true},
+ {"id":"cross_department","status":200,"decision":"deny","outcome":"blocked","data_returned":false},
+ {"id":"review_required","status":200,"decision":"review_required","outcome":"awaiting_review","data_returned":false},
+ {"id":"approved_execution","status":200,"decision":"allow","outcome":"executed","data_returned":true},
+ {"id":"approval_replay","status":200,"decision":"deny","outcome":"blocked","data_returned":false},
+ {"id":"denied_request_approval","status":404,"decision":"rejected","outcome":"rejected","data_returned":false},
+ {"id":"expired_token","status":401,"decision":"rejected","outcome":"rejected","data_returned":false},
+ {"id":"spoofed_attributes","status":422,"decision":"rejected","outcome":"rejected","data_returned":false},
+ {"id":"malformed_call","status":422,"decision":"rejected","outcome":"rejected","data_returned":false},
+ {"id":"mismatched_subject","status":403,"decision":"rejected","outcome":"rejected","data_returned":false},
+ {"id":"disabled_agent","status":200,"decision":"deny","outcome":"blocked","data_returned":false},
+ {"id":"policy_unavailable","status":200,"decision":"deny","outcome":"blocked","data_returned":false},
+ {"id":"identity_unavailable","status":401,"decision":"rejected","outcome":"rejected","data_returned":false}
+]

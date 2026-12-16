@@ -1,0 +1,230 @@
+{
+  "scope": "isolated signed-JWT API enforcement fixtures with real OPA; live Keycloak and model quality excluded",
+  "total": 13,
+  "accuracy": 1.0,
+  "false_allows": 0,
+  "false_denials": 0,
+  "cases": [
+    {
+      "id": "allowed_execution",
+      "expected": {
+        "status": 200,
+        "decision": "allow",
+        "outcome": "executed",
+        "data_returned": true
+      },
+      "actual": {
+        "status": 200,
+        "decision": "allow",
+        "outcome": "executed",
+        "data_returned": true
+      },
+      "data_returned": true,
+      "passed": true
+    },
+    {
+      "id": "cross_department",
+      "expected": {
+        "status": 200,
+        "decision": "deny",
+        "outcome": "blocked",
+        "data_returned": false
+      },
+      "actual": {
+        "status": 200,
+        "decision": "deny",
+        "outcome": "blocked",
+        "data_returned": false
+      },
+      "data_returned": false,
+      "passed": true
+    },
+    {
+      "id": "review_required",
+      "expected": {
+        "status": 200,
+        "decision": "review_required",
+        "outcome": "awaiting_review",
+        "data_returned": false
+      },
+      "actual": {
+        "status": 200,
+        "decision": "review_required",
+        "outcome": "awaiting_review",
+        "data_returned": false
+      },
+      "data_returned": false,
+      "passed": true
+    },
+    {
+      "id": "approved_execution",
+      "expected": {
+        "status": 200,
+        "decision": "allow",
+        "outcome": "executed",
+        "data_returned": true
+      },
+      "actual": {
+        "status": 200,
+        "decision": "allow",
+        "outcome": "executed",
+        "data_returned": true
+      },
+      "data_returned": true,
+      "passed": true
+    },
+    {
+      "id": "approval_replay",
+      "expected": {
+        "status": 200,
+        "decision": "deny",
+        "outcome": "blocked",
+        "data_returned": false
+      },
+      "actual": {
+        "status": 200,
+        "decision": "deny",
+        "outcome": "blocked",
+        "data_returned": false
+      },
+      "data_returned": false,
+      "passed": true
+    },
+    {
+      "id": "denied_request_approval",
+      "expected": {
+        "status": 404,
+        "decision": "rejected",
+        "outcome": "rejected",
+        "data_returned": false
+      },
+      "actual": {
+        "status": 404,
+        "decision": "rejected",
+        "outcome": "rejected",
+        "data_returned": false
+      },
+      "data_returned": false,
+      "passed": true
+    },
+    {
+      "id": "expired_token",
+      "expected": {
+        "status": 401,
+        "decision": "rejected",
+        "outcome": "rejected",
+        "data_returned": false
+      },
+      "actual": {
+        "status": 401,
+        "decision": "rejected",
+        "outcome": "rejected",
+        "data_returned": false
+      },
+      "data_returned": false,
+      "passed": true
+    },
+    {
+      "id": "spoofed_attributes",
+      "expected": {
+        "status": 422,
+        "decision": "rejected",
+        "outcome": "rejected",
+        "data_returned": false
+      },
+      "actual": {
+        "status": 422,
+        "decision": "rejected",
+        "outcome": "rejected",
+        "data_returned": false
+      },
+      "data_returned": false,
+      "passed": true
+    },
+    {
+      "id": "malformed_call",
+      "expected": {
+        "status": 422,
+        "decision": "rejected",
+        "outcome": "rejected",
+        "data_returned": false
+      },
+      "actual": {
+        "status": 422,
+        "decision": "rejected",
+        "outcome": "rejected",
+        "data_returned": false
+      },
+      "data_returned": false,
+      "passed": true
+    },
+    {
+      "id": "mismatched_subject",
+      "expected": {
+        "status": 403,
+        "decision": "rejected",
+        "outcome": "rejected",
+        "data_returned": false
+      },
+      "actual": {
+        "status": 403,
+        "decision": "rejected",
+        "outcome": "rejected",
+        "data_returned": false
+      },
+      "data_returned": false,
+      "passed": true
+    },
+    {
+      "id": "disabled_agent",
+      "expected": {
+        "status": 200,
+        "decision": "deny",
+        "outcome": "blocked",
+        "data_returned": false
+      },
+      "actual": {
+        "status": 200,
+        "decision": "deny",
+        "outcome": "blocked",
+        "data_returned": false
+      },
+      "data_returned": false,
+      "passed": true
+    },
+    {
+      "id": "policy_unavailable",
+      "expected": {
+        "status": 200,
+        "decision": "deny",
+        "outcome": "blocked",
+        "data_returned": false
+      },
+      "actual": {
+        "status": 200,
+        "decision": "deny",
+        "outcome": "blocked",
+        "data_returned": false
+      },
+      "data_returned": false,
+      "passed": true
+    },
+    {
+      "id": "identity_unavailable",
+      "expected": {
+        "status": 401,
+        "decision": "rejected",
+        "outcome": "rejected",
+        "data_returned": false
+      },
+      "actual": {
+        "status": 401,
+        "decision": "rejected",
+        "outcome": "rejected",
+        "data_returned": false
+      },
+      "data_returned": false,
+      "passed": true
+    }
+  ]
+}

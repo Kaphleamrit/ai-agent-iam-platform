@@ -1,0 +1,76 @@
+name: agent-iam
+services:
+  postgres:
+    env_file: ./deploy/generated/postgres.env
+    image: postgres:16.9-alpine
+    environment:
+      POSTGRES_USER: postgres
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./deploy/postgres/init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  keycloak:
+    env_file: ./deploy/generated/keycloak.env
+    image: quay.io/keycloak/keycloak:26.2.4
+    command: [start-dev, --import-realm]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_HOSTNAME: http://localhost:8080
+      KC_HEALTH_ENABLED: "true"
+    ports: ["127.0.0.1:8080:8080"]
+    volumes: ["./deploy/generated/realm.json:/opt/keycloak/data/import/realm.json:ro"]
+    depends_on:
+      postgres: {condition: service_healthy}
+  opa:
+    image: openpolicyagent/opa:1.4.2-static
+    command: [run, --server, --addr=0.0.0.0:8181, /policies]
+    volumes: ["./policies:/policies:ro"]
+  api:
+    env_file: ./deploy/generated/api.env
+    build: .
+    image: agent-iam:local
+    environment:
+      IAM_ISSUER: http://localhost:8080/realms/agent-iam
+      IAM_JWKS_URL: http://keycloak:8080/realms/agent-iam/protocol/openid-connect/certs
+      IAM_OPA_URL: http://opa:8181
+      IAM_OLLAMA_URL: http://ollama:11434
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      keycloak: {condition: service_started}
+      opa: {condition: service_started}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready', timeout=10)"]
+      interval: 10s
+      timeout: 12s
+      retries: 30
+      start_period: 20s
+  prometheus:
+    image: prom/prometheus:v3.4.0
+    volumes: ["./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro", "./deploy/generated/metrics-token:/etc/prometheus/metrics-token:ro"]
+    ports: ["127.0.0.1:9090:9090"]
+  grafana:
+    env_file: ./deploy/generated/grafana.env
+    image: grafana/grafana:12.0.1
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    ports: ["127.0.0.1:3000:3000"]
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+  ollama:
+    image: ollama/ollama:0.7.0
+    profiles: [llm]
+    volumes: ["ollama-data:/root/.ollama"]
+    ports: ["127.0.0.1:11434:11434"]
+volumes:
+  postgres-data:
+  ollama-data:
